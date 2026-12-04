@@ -1,0 +1,17 @@
+/* Màu sắc toàn game. */
+:root {
+  --bg-dark: #0b0506;
+  --panel: rgba(12, 6, 8, 0.78);
+  --text: #f1e6e6;
+  --text-dim: #b79a9a;
+  --accent: #d63a3a;
+  --accent-soft: #7a1d1d;
+  --gold: #e6c36a;
+  --hp: #c8322f;
+  --exp: #3aa6d6;
+  --enemy: #a24bd6;
+  --good: #7bd67b;
+  --warn: #f0b34a;
+  --bad: #ff6b6b;
+}
+body { background: var(--bg-dark); color: var(--text); }

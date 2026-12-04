@@ -1,19 +1,61 @@
 # Tu Tiên Lộ
 
-Game tu tiên chạy trên trình duyệt, chia file theo chức năng.
+Game tu tiên dạng text chạy trên trình duyệt. **Tất cả file nằm chung một cấp, không có thư mục con**, nên up thẳng lên GitHub (kể cả bằng điện thoại) được ngay.
+
+## 5 tab trong game
+
+| Tab | Nội dung |
+|---|---|
+| Tu luyện | Tu luyện 7 ngày, bế quan 30 ngày, đột phá |
+| Túi đồ | Xem hành trang, dùng đan dược |
+| Lịch luyện | Thám hiểm, săn yêu thú (đánh nhau sẽ ra chiến trường) |
+| Lục nghệ | Luyện đan, luyện phù, luyện khí, thuần hóa, toán |
+| Tông môn | Nhiệm vụ, mua linh thảo, Tàng Kinh Các |
+
+## Danh sách file (25 file)
+
+**Ảnh (5 file)**: `bg-dong-phu-nam.jpg`, `bg-dong-phu-nu.jpg`, `bg-chien-truong.jpg`, `bg-tong-mon.jpg`, `bg-luyen-dan.jpg`
 
 | Muốn sửa | Mở file |
 |---|---|
-| Font / màu / bố cục / nút | `css/fonts.css`, `theme.css`, `layout.css`, `components.css` |
-| Cảnh giới | `js/data/realms.js` |
-| Sự kiện lịch luyện | `js/data/events.js` |
-| Đan dược, công thức | `js/data/items.js` |
-| Ảnh nền | `js/data/assets.js` + `assets/images/` |
-| Tu luyện, đột phá | `js/systems/cultivate.js` |
-| Lịch luyện | `js/systems/explore.js` |
-| Luyện đan | `js/systems/alchemy.js` |
-| Giao diện chữ | `js/core/ui.js` |
-| Lưu game | `js/core/save.js` |
+| Trang chính | `index.html` |
+| Font / màu / bố cục / nút | `fonts.css`, `theme.css`, `layout.css`, `components.css` |
+| Cảnh giới, yêu thú | `data-realms.js` |
+| Sự kiện thám hiểm, tâm ma | `data-events.js` |
+| Đan dược, bùa, pháp kiếm | `data-items.js` |
+| Tên ảnh nền, vị trí cắt ảnh | `data-assets.js` |
+| Tu luyện, đột phá | `systems-cultivate.js` |
+| Thám hiểm, chiến đấu | `systems-explore.js` |
+| Luyện đan, dùng đan | `systems-alchemy.js` |
+| Luyện phù, luyện khí, thuần hóa, toán | `systems-arts.js` |
+| Tông môn | `systems-sect.js` |
+| Túi đồ | `systems-bag.js` |
+| Giao diện, thanh tab | `core-ui.js` |
+| Lưu game | `core-save.js` |
+| Chỉ số khởi đầu, công thức | `core-state.js` |
+| Menu và 5 tab | `main.js` |
 
-Game dạng text: lời kể + nút lựa chọn. Thêm tính năng: tạo file trong `js/systems/`, rồi import ở `js/main.js`.
-Chạy thử: `python -m http.server`. GitHub Pages: Settings → Pages → nhánh `main`.
+Quy ước tên: `core-` là lõi, `data-` là dữ liệu, `systems-` là tính năng, `bg-` là ảnh nền.
+
+## Đăng lên GitHub (điện thoại)
+
+1. Giải nén file zip, được các file nằm chung một chỗ.
+2. Vào GitHub, tạo repo mới (ví dụ `tu-tien-loc`).
+3. Chọn **Add file, Upload files**, chọn hết file (nhớ chọn cả 5 ảnh `.jpg`). Nếu chọn một lần không hết, up làm 2 đợt rồi Commit từng đợt.
+4. Commit lên nhánh `main`.
+5. Vào **Settings, Pages**, chọn nhánh `main`, thư mục `/ (root)`, Save.
+6. Chờ khoảng 1 phút rồi mở link GitHub Pages để chơi.
+
+Lỗi hay gặp: ảnh không hiện thì kiểm tra tên file (GitHub phân biệt chữ hoa, chữ thường) và chắc chắn đã up đủ 5 ảnh.
+
+## Chạy thử trên máy
+
+Game dùng ES module nên không mở trực tiếp bằng `file://` được. Chạy `python -m http.server` rồi mở `http://localhost:8000`.
+
+## Đổi ảnh nền
+
+Up ảnh mới **cùng tên** đè lên ảnh cũ là xong. Muốn đổi tên ảnh thì sửa trong `data-assets.js`.
+
+## Thêm tính năng
+
+Tạo file `systems-ten.js`, `import` trong `main.js`, rồi thêm nút trong `tabMenu()`.

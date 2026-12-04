@@ -1,0 +1,65 @@
+/* Nút bấm, thanh máu, khung chữ. */
+#hud, #story, #stage {
+  background: var(--panel);
+  border: 1px solid var(--accent-soft);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+#stage:empty { display: none; }
+.hud-title { color: var(--gold); font-weight: 700; margin-bottom: 6px; }
+.hud-line { color: var(--text-dim); font-size: 0.85rem; margin-top: 6px; }
+
+.bar {
+  position: relative; height: 18px; margin-top: 4px;
+  background: rgba(255, 255, 255, 0.1); border-radius: 9px; overflow: hidden;
+}
+.bar-fill { height: 100%; transition: width 0.3s ease; }
+.bar.hp .bar-fill { background: var(--hp); }
+.bar.exp .bar-fill { background: var(--exp); }
+.bar.enemy .bar-fill { background: var(--enemy); }
+.bar-label {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; text-shadow: 0 1px 2px #000;
+}
+.enemy-name { color: var(--enemy); font-weight: 700; }
+
+#story p { margin: 0 0 8px; line-height: 1.5; }
+#story p.good { color: var(--good); }
+#story p.warn { color: var(--warn); }
+#story p.bad { color: var(--bad); }
+#story p.title { color: var(--gold); font-size: 1.2rem; font-weight: 700; text-align: center; }
+
+#choices button {
+  font: inherit; color: var(--text); cursor: pointer;
+  background: linear-gradient(180deg, #3a1214, #1d0a0c);
+  border: 1px solid var(--accent); border-radius: 10px;
+  padding: 12px 8px; min-height: 48px;
+}
+#choices button:active { background: var(--accent-soft); }
+#choices button:disabled { opacity: 0.4; }
+
+#stage:not(:empty) input {
+  width: 100%; font: inherit; color: var(--text); padding: 10px;
+  background: #1d0a0c; border: 1px solid var(--accent); border-radius: 8px; margin-bottom: 8px;
+}
+#stage:not(:empty) button {
+  font: inherit; color: var(--text); padding: 8px 14px; cursor: pointer;
+  background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px;
+}
+#tabs button {
+  font: inherit; font-size: 0.72rem; color: var(--text-dim); cursor: pointer;
+  background: var(--panel); border: 1px solid var(--accent-soft); border-radius: 8px;
+  padding: 8px 2px; min-height: 44px;
+}
+#tabs button.on { color: var(--gold); border-color: var(--gold); background: rgba(122, 29, 29, 0.75); }
+
+/* Bảng trạng thái thu nhỏ, đè lên góc dưới trái ảnh */
+#scene #hud {
+  position: absolute; left: 6px; bottom: 6px; width: 58%;
+  padding: 6px 8px; border-radius: 8px; font-size: 0.7rem;
+  background: rgba(12, 6, 8, 0.72);
+}
+#scene #hud .hud-title { font-size: 0.78rem; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#scene #hud .bar { height: 13px; margin-top: 3px; }
+#scene #hud .bar-label { font-size: 0.62rem; }
+#scene #hud .hud-line { font-size: 0.66rem; margin-top: 4px; }

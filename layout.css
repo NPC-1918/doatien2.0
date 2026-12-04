@@ -1,0 +1,23 @@
+/* Bố cục màn hình. */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font-family: var(--font-main); font-size: var(--font-size); }
+
+#bg {
+  position: fixed; inset: 0; z-index: 0;
+  background: center / cover no-repeat;
+  filter: brightness(0.45) blur(2px); transform: scale(1.05);
+}
+#app {
+  position: relative; z-index: 1;
+  height: 100%; max-width: 640px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+#hud { flex: none; }
+#scene { position: relative; flex: none; aspect-ratio: 5 / 4; border-radius: 10px; overflow: hidden; border: 1px solid var(--accent-soft); background: #000; }
+#scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#stage { flex: none; }
+#story { flex: 1; min-height: 0; overflow-y: auto; }
+#choices { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#tabs { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
