@@ -18,6 +18,16 @@
     <section id="choices"></section>
     <nav id="tabs"></nav>
   </main>
+  <script>
+    // Hiện lỗi lên màn hình nếu thiếu file hoặc file bị lỗi
+    window.addEventListener('error', function (e) {
+      var s = document.getElementById('story'); if (!s) return;
+      var t = e.target, f = t && (t.src || t.href);
+      s.textContent = f && t !== window ? 'Lỗi: không tải được file ' + f.split('/').pop()
+        : 'Lỗi: ' + (e.message || 'không rõ');
+      s.style.color = '#ff6b6b';
+    }, true);
+  </script>
   <script type="module" src="main.js"></script>
 </body>
 </html>
