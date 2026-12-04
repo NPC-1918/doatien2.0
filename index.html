@@ -8,15 +8,18 @@
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="layout.css">
   <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="status.css">
+  <link rel="stylesheet" href="battle.css">
 </head>
 <body>
   <div id="bg"></div>
   <main id="app">
-    <section id="scene"><img id="scene-img" alt=""><header id="hud"></header></section>
+    <section id="scene"><img id="scene-img" alt=""><div id="battle" hidden></div><header id="hud"></header><button id="status-btn" type="button" aria-label="Xem thiên thời và sức khỏe" hidden></button></section>
     <section id="stage"></section>
     <section id="story" aria-live="polite"></section>
     <section id="choices"></section>
     <nav id="tabs"></nav>
+    <div id="status" role="dialog" aria-modal="true" hidden></div>
   </main>
   <script>
     // Hiện lỗi lên màn hình nếu thiếu file hoặc file bị lỗi

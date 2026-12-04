@@ -1,12 +1,12 @@
 // HỆ THỐNG: tu luyện và đột phá.
-import { state, rand, pick, chance, weeklyGain, heal, getMaxHp, advanceTime } from './core-state.js';
+import { state, rand, pick, chance, weeklyGain, heal, getMaxHp, advanceTime, expMod } from './core-state.js';
 import { REALMS, expNeed } from './data-realms.js';
 import { TAMMA } from './data-events.js';
 import { say, choices, renderHud, setBg } from './core-ui.js';
 
 // days = 7 (tu luyện) hoặc 30 (bế quan)
 export function cultivate(days, done) {
-  let gain = Math.round((weeklyGain() * days) / 7 * (days > 7 ? 1.2 : 1));
+  let gain = Math.round((weeklyGain() * days) / 7 * (days > 7 ? 1.2 : 1) * expMod());
   if (chance(0.1)) { gain *= 2; say('Linh quang lóe lên, bạn ngộ đạo!', 'good'); }
   state.exp += gain;
   advanceTime(days);

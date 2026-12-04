@@ -9,6 +9,8 @@ import { explore, hunt } from './systems-explore.js';
 import { arts } from './systems-arts.js';
 import { sect } from './systems-sect.js';
 import { bag } from './systems-bag.js';
+import { statusButton, closeStatus, weatherNews } from './systems-status.js';
+import { closeBattle } from './systems-battle.js';
 
 const TABS = [
   { id: 'tuluyen', label: '🧘 Tu luyện' },
@@ -22,7 +24,11 @@ let tab = 'tuluyen';
 // Vẽ lại tab hiện tại (mọi hành động xong đều gọi hàm này)
 function home() {
   clearStage();
+  closeBattle();
+  closeStatus();
   setBg(TAB_SCENE[tab]);
+  weatherNews();
+  statusButton(true);
   renderHud();
   renderTabs(TABS, tab, (id) => { tab = id; home(); });
   if (state.ascended) return endScreen('Bạn vượt qua thiên kiếp cuối cùng, phi thăng tiên giới. Đại đạo viên mãn!');
@@ -48,6 +54,7 @@ function tabMenu() {
 }
 
 function endScreen(text) {
+  statusButton(false);
   say(text, 'title');
   say(`Bạn đã sống ${state.age} năm, đạt cảnh giới ${state.realm + 1}/5.`);
   wipe();
@@ -79,6 +86,7 @@ function begin(name, gender) {
 
 function startScreen() {
   clearStory(); clearStage();
+  closeBattle(); closeStatus(); statusButton(false);
   setState(newState());
   tab = 'tuluyen';
   setBg('tuluyen');

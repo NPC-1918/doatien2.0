@@ -61,10 +61,6 @@ export function renderTabs(tabs, active, onPick) {
   }));
 }
 
-export function showEnemy(foe) {
-  el('stage').replaceChildren(make('div', 'enemy-name', foe.name),
-    bar('enemy', `${fmt(foe.cur)}/${fmt(foe.hp)}`, foe.cur, foe.hp));
-}
 export function clearStage() { el('stage').replaceChildren(); }
 
 // Ô nhập đạo hiệu (không dùng prompt để chạy được mọi nơi)
@@ -77,6 +73,9 @@ export function askName(cb) {
 
 // key: tuluyen | lichluyen | tongmon | lucnghe
 export function setBg(key) {
+  // Tâm ma dùng ảnh động phủ phủ sắc đỏ (trước đây thiếu ảnh nên báo lỗi "undefined")
+  el('scene').classList.toggle('tamma', key === 'tamma');
+  if (key === 'tamma') key = 'tuluyen';
   const name = key === 'tuluyen' ? (state.gender === 'nu' ? IMAGES.tuluyen_nu : IMAGES.tuluyen_nam) : IMAGES[key];
   const src = EMBED[name] || name;
   const img = el('scene-img');

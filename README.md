@@ -12,14 +12,22 @@ Game tu tiên dạng text chạy trên trình duyệt. **Tất cả file nằm c
 | Lục nghệ | Luyện đan, luyện phù, luyện khí, thuần hóa, toán |
 | Tông môn | Nhiệm vụ, mua linh thảo, Tàng Kinh Các |
 
-## Danh sách file (25 file)
+## Tính năng mới
 
-**Ảnh (5 file)**: `bg-dong-phu-nam.jpg`, `bg-dong-phu-nu.jpg`, `bg-chien-truong.jpg`, `bg-tong-mon.jpg`, `bg-luyen-dan.jpg`
+- Nút đỏ **Thiên Cơ** ở góc khung cảnh: ngày tháng năm, thời tiết (debuff kéo dài nhiều ngày), sức khỏe.
+- Chiến trường có model nhân vật, yêu thú và hiệu ứng đánh.
+
+## Danh sách file (34 file)
+
+**Ảnh (7 file)**: `hero-nam.png`, `hero-nu.png`, `bg-dong-phu-nam.jpg`, `bg-dong-phu-nu.jpg`, `bg-chien-truong.jpg`, `bg-tong-mon.jpg`, `bg-luyen-dan.jpg`
 
 | Muốn sửa | Mở file |
 |---|---|
 | Trang chính | `index.html` |
 | Font / màu / bố cục / nút | `fonts.css`, `theme.css`, `layout.css`, `components.css` |
+| Thời tiết | `data-weather.js` |
+| Nút Thiên Cơ | `systems-status.js`, `status.css` |
+| Chiến trường | `systems-battle.js`, `battle.css`, `data-models.js` |
 | Cảnh giới, yêu thú | `data-realms.js` |
 | Sự kiện thám hiểm, tâm ma | `data-events.js` |
 | Đan dược, bùa, pháp kiếm | `data-items.js` |

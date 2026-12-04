@@ -3,7 +3,8 @@ import { state, rand, chance, heal, hurt, getMaxHp, getAtk, getDef, advanceTime 
 import { REALMS } from './data-realms.js';
 import { EVENTS } from './data-events.js';
 import { usePill } from './systems-alchemy.js';
-import { say, choices, renderHud, showEnemy, clearStage, setBg } from './core-ui.js';
+import { say, choices, renderHud, clearStage, setBg } from './core-ui.js';
+import { openBattle, syncBattle, act, closeBattle } from './systems-battle.js';
 
 function weightedPick(list) {
   let r = Math.random() * list.reduce((s, e) => s + e.w, 0);
@@ -41,21 +42,22 @@ function fight(done) {
   const top = Math.min(monsters.length - 1, Math.floor((state.stage - 1) / 3));
   const base = monsters[rand(0, top)];
   const foe = { ...base, cur: base.hp };
+  openBattle(foe);
   say(`${foe.name} xuất hiện!`, 'warn');
   round(foe, done);
 }
 
 function round(foe, done) {
   renderHud();
-  showEnemy(foe);
+  syncBattle();
   const list = [{ label: '⚔️ Tấn công', fn: () => attack(foe, done) }];
   if (state.pills.hoi > 0) {
     list.push({
       label: `💊 Hồi Khí Đan (${state.pills.hoi})`,
-      fn: () => { say(usePill('hoi'), 'good'); foeTurn(foe, done); },
+      fn: () => { say(usePill('hoi'), 'good'); act('heal'); foeTurn(foe, done); },
     });
   }
-  if (state.tal.ward > 0) list.push({ label: `📜 Hộ Thân Phù (${state.tal.ward})`, fn: () => { state.tal.ward--; state.guard = 1; say('Phù quang bao phủ, đòn tới sẽ yếu đi.', 'good'); foeTurn(foe, done); } });
+  if (state.tal.ward > 0) list.push({ label: `📜 Hộ Thân Phù (${state.tal.ward})`, fn: () => { state.tal.ward--; state.guard = 1; say('Phù quang bao phủ, đòn tới sẽ yếu đi.', 'good'); act('ward'); foeTurn(foe, done); } });
   if (state.tal.fire > 0) list.push({ label: `🔥 Hỏa Diễm Phù (${state.tal.fire})`, fn: () => { state.tal.fire--; strike(foe, done, 3); } });
   list.push({ label: '🏃 Bỏ chạy', fn: () => flee(foe, done) });
   choices(list);
@@ -67,6 +69,7 @@ function strike(foe, done, mult) {
   const dmg = Math.max(1, Math.round((getAtk() * mult * rand(85, 115)) / 100));
   foe.cur = Math.max(0, foe.cur - dmg);
   say(`Bạn chém ${foe.name}, gây ${dmg} sát thương.`);
+  act(mult > 1 ? 'fire' : 'slash', dmg, foe.cur);
   if (foe.cur <= 0) return win(foe, done);
   foeTurn(foe, done);
 }
@@ -76,6 +79,7 @@ function foeTurn(foe, done) {
   if (state.guard) { dmg = Math.ceil(dmg * 0.4); state.guard = 0; }
   hurt(dmg);
   say(`${foe.name} tấn công, bạn mất ${dmg} HP.`, 'bad');
+  act('foe', dmg, state.hp);
   if (state.hp <= 0) return lose(done);
   round(foe, done);
 }
@@ -83,6 +87,7 @@ function foeTurn(foe, done) {
 function flee(foe, done) {
   if (chance(0.5)) {
     say('Bạn thoát được!', 'good');
+    closeBattle();
     clearStage();
     renderHud();
     return done();
@@ -96,9 +101,7 @@ function win(foe, done) {
   state.stone += foe.stone;
   say(`Hạ gục ${foe.name}! Tu vi +${foe.exp}, linh thạch +${foe.stone}.`, 'good');
   if (chance(0.4)) { state.herb++; say('Nhặt được 1 linh thảo.', 'good'); }
-  clearStage();
-  renderHud();
-  done();
+  finish('CHIẾN THẮNG', done);
 }
 
 function lose(done) {
@@ -106,7 +109,12 @@ function lose(done) {
   state.stone = Math.floor(state.stone / 2);
   state.hp = Math.ceil(getMaxHp() * 0.3);
   advanceTime(30);
-  clearStage();
+  finish('BẠI TRẬN', done);
+}
+
+// Giữ chiến trường lại để xem kết quả, bấm Tiếp tục mới rời đi
+function finish(result, done) {
   renderHud();
-  done();
+  syncBattle(result);
+  choices([{ label: '➡️ Tiếp tục', fn: done }]);
 }
