@@ -13,6 +13,19 @@ import { bag } from './systems-bag.js';
 import { statusButton, closeStatus, weatherNews } from './systems-status.js';
 import { closeBattle } from './systems-battle.js';
 
+// ---- TỰ ĐỘNG LƯU ----
+// playing = true chỉ khi đang chơi thật (đã vào home()). Ở màn hình đầu / màn kết thúc / đang tạo nhân vật
+// state còn trống, nếu lưu lúc đó sẽ ghi đè mất save cũ -> nên không lưu.
+let playing = false;
+function flush() {
+  if (!playing) return;
+  try { save(state); } catch (e) { console.error('Không lưu được:', e); }
+}
+addEventListener('pagehide', flush);
+addEventListener('beforeunload', flush);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+setInterval(flush, 20000);
+
 const TABS = [
   { id: 'tuluyen', seal: '修', label: 'Tu luyện' },
   { id: 'tuido', seal: '囊', label: 'Túi đồ' },
@@ -35,6 +48,7 @@ function home() {
   renderTabs(TABS, tab, (id) => { tab = id; home(); });
   if (state.ascended) return endScreen('Bạn vượt qua thiên kiếp cuối cùng, phi thăng tiên giới. Đại đạo viên mãn!');
   if (state.age >= state.lifespan) return endScreen('Thọ nguyên cạn kiệt, bạn tọa hóa trong tiếng gió núi.');
+  playing = true;
   save(state);
   tabMenu();
 }
@@ -57,6 +71,7 @@ function tabMenu() {
 }
 
 function endScreen(text) {
+  playing = false;
   statusButton(false);
   say(text, 'title');
   say(`Bạn đã sống ${state.age} năm, đạt cảnh giới ${state.realm + 1}/5.`);
@@ -80,6 +95,7 @@ function newGame() {
 }
 
 function begin(name, gender) {
+  playing = false;
   setState(newState(name.slice(0, 20), gender));
   tab = 'tuluyen';
   clearStory();
@@ -92,6 +108,7 @@ function begin(name, gender) {
 }
 
 function startScreen() {
+  playing = false;
   clearStory(); clearStage();
   closeBattle(); closeStatus(); statusButton(false);
   setState(newState());
@@ -110,3 +127,16 @@ function startScreen() {
 }
 
 startScreen();
+
+// Màn hình chờ (man-hinh-cho.js): có save -> TIẾP TỤC, chưa có -> BẮT ĐẦU
+if (window.ManHinhCho) {
+  window.ManHinhCho.show({
+    hasSave: () => { try { return hasSave(); } catch (e) { return false; } },
+    onStart: () => newGame(),
+    onContinue: () => {
+      try {
+        if (load()) { clearStory(); say(`Chào mừng ${state.name} trở lại.`); home(); }
+      } catch (e) { console.error('Không nạp được save:', e); }
+    },
+  });
+}
