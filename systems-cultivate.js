@@ -1,47 +1,79 @@
-// HỆ THỐNG: tu luyện (tính theo từng ngày) và đột phá.
-import { state, pick, chance, heal, getMaxHp, advanceTime, dailyGain, getTraits, stat, getSense } from './core-state.js';
+// HỆ THỐNG: tu luyện theo thời gian thực (mỗi giây một nhịp) và đột phá.
+import { state, pick, chance, heal, getMaxHp, advanceTime, getTraits, stat, getSense,
+  cultivateRate, isBinhCanh, DAY_PER_SEC } from './core-state.js';
 import { REALMS, expNeed } from './data-realms.js';
 import { TAMMA } from './data-events.js';
 import { say, choices, renderHud, setBg, fmt } from './core-ui.js';
 
-// days = 7, 30 hoặc 365. Tự xuất quan khi chạm bình cảnh, thương nặng hoặc hết thọ.
-export function cultivate(days, done) {
+const fmtRate = (n) => n.toLocaleString('vi-VN', { maximumFractionDigits: n < 10 ? 2 : 1 });
+
+// Dòng trạng thái tu luyện (nằm trong khung #stage ở tab Tu luyện)
+export function showCultLine() {
+  const box = document.getElementById('stage');
+  let d = document.getElementById('cult-line');
+  if (!d) { d = document.createElement('div'); d.id = 'cult-line'; box.replaceChildren(d); }
+  const full = state.exp >= expNeed(state.realm, state.stage);
+  const rate = `${fmtRate(cultivateRate())} tu vi/giây`;
+  d.className = isBinhCanh() ? 'bc' : '';
+  d.textContent = full ? '✅ Tu vi đã đầy, hãy đột phá.'
+    : `${state.cultivating ? '🧘 Đang tu luyện' : '💤 Đang nghỉ'} · ${rate}${isBinhCanh() ? ' · ⛰️ Bình cảnh' : ''}`;
+}
+
+// Mỗi giây gọi một lần (main.js). dt = số giây thật đã trôi. Trả true nếu vừa dừng tu luyện.
+export function cultivateTick(dt, onStop) {
+  if (!state.cultivating) return false;
+  const battle = document.getElementById('battle');
+  if (battle && !battle.hidden) return false;
   const need = expNeed(state.realm, state.stage);
-  if (state.exp >= need) {
-    say('Đã chạm bình cảnh, tu thêm cũng vô ích. Hãy đột phá.', 'warn');
-    return done();
-  }
-  const startExp = state.exp, startHp = state.hp;
-  let spent = 0, why = '';
-  while (spent < days && !why) {
-    let g = dailyGain();
-    if (chance(0.002 + stat('khivan') * 0.0006)) { g += dailyGain() * 20; say('Linh quang lóe lên, bạn ngộ đạo!', 'good'); }
-    state.exp = Math.min(need, state.exp + g);
+  const stop = (why) => { state.cultivating = false; say(why, 'warn'); onStop(); return true; };
+  if (state.exp >= need) { state.exp = need; return stop('Linh lực đã đầy, không thể tu thêm. Hãy đột phá.'); }
+
+  const rate = cultivateRate();
+  let g = rate * dt;
+  if (chance((0.002 + stat('khivan') * 0.0006) * dt)) { g += rate * 20; say('Linh quang lóe lên, bạn ngộ đạo!', 'good'); }
+  state.exp = Math.min(need, state.exp + g);   // đầy là đầy, phần dư bỏ đi
+
+  // Thời gian game trôi theo: 5 giây = 1 ngày
+  state.dayAcc = (state.dayAcc || 0) + DAY_PER_SEC * dt;
+  let why = '';
+  while (state.dayAcc >= 1 && !why) {
+    state.dayAcc -= 1;
     advanceTime(1, true);
     heal(getMaxHp() * 0.004 * (0.7 + stat('khihuyet') * 0.06));
-    spent++;
-    if (state.exp >= need) why = 'Linh lực đầy tràn, đã chạm bình cảnh.';
-    else if (state.hp < getMaxHp() * 0.15) why = 'Thân thể suy kiệt, buộc phải xuất quan.';
+    if (state.hp < getMaxHp() * 0.15) why = 'Thân thể suy kiệt, buộc phải xuất quan.';
     else if (state.age >= state.lifespan) why = 'Thọ nguyên đã cạn.';
   }
-  const d = Math.round(state.hp - startHp);
-  say(`Tu luyện ${spent} ngày, tu vi +${fmt(state.exp - startExp)}${d ? `, HP ${d > 0 ? '+' : ''}${d}` : ''}.`);
-  if (why) say(why, 'warn');
-  if (state.mind < 40) say('Tâm cảnh bất ổn, hiệu suất giảm. Nên ra ngoài lịch luyện.', 'warn');
+  if (!why && state.exp >= need) why = isBinhCanh()
+    ? 'Phá được bình cảnh, linh lực đã đầy. Hãy đột phá cảnh giới.' : 'Linh lực đầy tràn. Hãy đột phá.';
+  renderHud();
+  if (why) return stop(why);
+  showCultLine();
+  return false;
+}
+
+export function toggleCultivate(done) {
+  if (!state.cultivating && state.exp >= expNeed(state.realm, state.stage)) {
+    say('Linh lực đã đầy, không thể tu thêm. Hãy đột phá.', 'warn');
+    return done();
+  }
+  state.cultivating = !state.cultivating;
+  if (state.cultivating && isBinhCanh()) say('Gặp bình cảnh: tu vi tăng rất chậm, nên tìm đan dược hoặc cơ duyên.', 'warn');
   done();
 }
 
 export function breakthrough(done) {
   const need = expNeed(state.realm, state.stage);
   if (state.exp < need) {
-    say(`Tu vi chưa đủ (${Math.floor(state.exp)}/${need}).`, 'warn');
+    say(`Tu vi chưa đủ (${fmt(state.exp)}/${fmt(need)}).`, 'warn');
     return done();
   }
+  state.cultivating = false;
   if (state.stage < 9) {
-    state.exp -= need;
+    state.exp = 0;
     state.stage++;
     heal(getMaxHp());
     say(`Đột phá thành công! Đạt ${REALMS[state.realm].name} tầng ${state.stage}.`, 'good');
+    if (state.stage >= 9) say('Đã tới đỉnh phong, gặp bình cảnh: tu vi tăng rất chậm.', 'warn');
     return done();
   }
   if (state.realm >= REALMS.length - 1) {

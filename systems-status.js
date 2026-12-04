@@ -1,5 +1,5 @@
 // HỆ THỐNG: nút Thiên Cơ (ngày tháng, thời tiết, sức khỏe).
-import { state, getWeather, getMaxHp, getAtk, getDef, getBaseAtk, getBaseDef, cultivateFactors } from './core-state.js';
+import { state, getWeather, getMaxHp, getAtk, getDef, getBaseAtk, getBaseDef, cultivateFactors, cultivateRate } from './core-state.js';
 import { say, fmt } from './core-ui.js';
 import { charLines } from './systems-char.js';
 
@@ -69,10 +69,10 @@ export function statusButton(show) {
 
 export function closeStatus() { el('status').hidden = true; }
 
-function openStatus() {
+export function openStatus() {
   const w = getWeather(), c = climate(w), d = calendar(), left = state.weather.until - state.day;
   const max = getMaxHp(), eff = effects(w);
-  const speed = cultivateFactors().reduce((v, f) => v * f[1], (11 / 7) * Math.pow(5, state.realm));
+  const speed = cultivateRate();
   const ills = [];
   if (w.id !== 'quang') ills.push(`<p>${w.icon} ${w.name}: ${w.desc}</p>`,
     ...eff.map((e) => `<p class="bad">▼ ${e}</p>`), `<p class="dim">Còn ${left} ngày.</p>`);
@@ -91,7 +91,7 @@ function openStatus() {
     ${ills.join('') || '<p class="dim">Không có.</p>'}
     <h3>Căn cơ</h3>
     ${charLines().map((l) => `<p>${l}</p>`).join('')}
-    <p class="dim foot">Tốc độ tu: ${speed.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}/ngày</p>
+    <p class="dim foot">Tốc độ tu: ${speed.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}/giây</p>
     <p class="dim small">${cultivateFactors().map(([n, v]) => `${n} x${+v.toFixed(2)}`).join(' · ')}</p>
   </div>`;
   box.hidden = false;

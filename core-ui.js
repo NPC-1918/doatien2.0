@@ -1,5 +1,5 @@
 // LÕI: giao diện (thanh trạng thái, ảnh cảnh, lời kể, nút, tab).
-import { state, getMaxHp } from './core-state.js';
+import { state, getMaxHp, isBinhCanh } from './core-state.js';
 import { REALMS, expNeed } from './data-realms.js';
 import { IMAGES, FOCUS, EMBED } from './data-assets.js';
 
@@ -20,12 +20,16 @@ function bar(cls, label, value, max) {
   return wrap;
 }
 
+// Tu vi hiện số lẻ khi bình cảnh (tăng 0,1/giây) và không bao giờ làm tròn lên thành "đầy"
+export const fmtExp = (n) => (isBinhCanh() ? Math.floor(n * 10) / 10 : Math.floor(n)).toLocaleString('vi-VN');
+
 export function renderHud() {
   const max = getMaxHp(), need = expNeed(state.realm, state.stage);
+  if (state.exp > need) state.exp = need;   // đầy là đầy, không tích trữ phần dư
   el('hud').replaceChildren(
     make('div', 'hud-title', `${state.name} · ${REALMS[state.realm].name} tầng ${state.stage}`),
     bar('hp', `HP ${fmt(state.hp)}/${fmt(max)}`, state.hp, max),
-    bar('exp', `Tu vi ${fmt(state.exp)}/${fmt(need)}`, state.exp, need),
+    bar('exp', `${isBinhCanh() ? '⛰️ Bình cảnh · ' : ''}Tu vi ${fmtExp(state.exp)}/${fmt(need)}`, state.exp, need),
     make('div', 'hud-line',
       `💎${fmt(state.stone)} 🌿${state.herb} ⛏${state.ore} 🏅${state.contrib} · ${state.age}/${state.lifespan} tuổi`)
   );
@@ -51,15 +55,26 @@ export function choices(list) {
   });
 }
 
-// Thanh 5 tab ở dưới cùng
-export function renderTabs(tabs, active, onPick) {
-  el('tabs').replaceChildren(...tabs.map((t) => {
-    const b = make('button', t.id === active ? 'on' : '');
+// Thanh tab ở dưới cùng. sub = { items, active, onPick }: hàng tab nhỏ nổi phía trên (nút "Thêm")
+export function renderTabs(tabs, active, onPick, sub) {
+  const nav = el('tabs');
+  nav.style.setProperty('--n', tabs.length || 1);
+  const btn = (t, on, fn) => {
+    const b = make('button', on ? 'on' : '');
     b.append(make('span', 'seal', t.seal), make('span', 'name', t.label));
     b.type = 'button';
-    b.onclick = () => onPick(t.id);
+    b.onclick = fn;
     return b;
-  }));
+  };
+  const kids = tabs.map((t) => btn(t, t.id === active, () => onPick(t.id)));
+  if (sub && tabs.length) {
+    const row = make('div');
+    row.id = 'subtabs';
+    row.style.setProperty('--m', sub.items.length);
+    sub.items.forEach((t) => row.appendChild(btn(t, t.id === sub.active, () => sub.onPick(t.id))));
+    kids.push(row);
+  }
+  nav.replaceChildren(...kids);
 }
 
 export function clearStage() { el('stage').replaceChildren(); }

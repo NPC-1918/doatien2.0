@@ -1,0 +1,38 @@
+/* Thanh tab 6 nút + hàng tab nhỏ nổi phía trên + bảng Nhân vật */
+#tabs { position: relative; display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 3px; }
+#tabs .seal { width: 26px; height: 26px; font-size: 1rem; }
+#tabs button { font-size: .7rem; }
+
+#tabs #subtabs {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 4px); z-index: 30;
+  display: grid; grid-template-columns: repeat(var(--m, 3), minmax(0, 1fr)); gap: 4px;
+  padding: 5px; background: #ddd0b6; border: 1.5px solid #9c1f1f; border-radius: 8px;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, .35);
+}
+#tabs #subtabs button { flex-direction: row; gap: 6px; padding: 7px 4px; font-size: .8rem; }
+#tabs #subtabs .seal { width: 22px; height: 22px; font-size: .9rem; }
+
+#cult-line { text-align: center; font-size: .9rem; color: var(--gold); }
+#cult-line.bc { color: var(--warn); }
+
+/* Bảng Nhân vật (dùng chung khung #status) */
+.paper.panel { background: #f2e8d2; color: #2e2420; max-height: 82vh; overflow-y: auto; padding: 10px; }
+.panel .ph { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.panel .ph b { font-size: 1.05rem; margin-right: 8px; }
+.panel .ph small { color: #7a2a1a; }
+.panel button { font: inherit; cursor: pointer; color: #2e2420; background: #f8efdc; border: 1.5px solid #9c1f1f; border-radius: 6px; padding: 5px 10px; }
+.panel button:disabled { opacity: .4; }
+.panel .pbar { display: grid; grid-template-columns: 62px 1fr auto; gap: 8px; align-items: center; font-size: .8rem; margin: 3px 0; }
+.panel .pbar em { font-style: normal; min-width: 76px; text-align: right; }
+.panel .trk { height: 10px; background: rgba(0, 0, 0, .15); border-radius: 5px; overflow: hidden; }
+.panel .trk i { display: block; height: 100%; background: #3f7a4f; transition: width .3s; }
+.panel #pb-exp { background: #9c6b1f; }
+.panel #pb-hp { background: #a32a2a; }
+.panel .ptabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+.panel .ptabs button.on { color: #f8efdc; background: #a31e1e; }
+.panel .psec { border-top: 1px solid rgba(156, 31, 31, .4); padding: 4px 0; }
+.panel .psec summary { cursor: pointer; color: #9c1f1f; font-weight: 700; padding: 4px 0; }
+.panel .pr { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: .85rem; padding: 2px 0; }
+.panel .pr b { text-align: right; font-weight: 600; }
+.panel .pd { margin: 0 0 4px; font-size: .78rem; color: #5a4a40; }
+.panel .pd.bc, .panel .pmsg { color: #9c1f1f; }

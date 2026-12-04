@@ -2,6 +2,7 @@
 import { state, rand, advanceTime, weeklyGain } from './core-state.js';
 import { HERB_PRICE } from './data-items.js';
 import { say, choices, renderHud, fmt } from './core-ui.js';
+import { expNeed } from './data-realms.js';
 
 export function sect(done) {
   const G = Math.pow(3, state.realm), price = HERB_PRICE * G * 5;
@@ -19,8 +20,10 @@ export function sect(done) {
       done();
     } },
     { label: '📚 Tàng Kinh Các (20 cống hiến)', fn: () => {
+      const room = expNeed(state.realm, state.stage) - state.exp;
       if (state.contrib < 20) say('Cống hiến chưa đủ 20.', 'warn');
-      else { state.contrib -= 20; const g = weeklyGain() * 4; state.exp += g; say(`Đọc kinh thư, tu vi +${g}.`, 'good'); }
+      else if (room <= 0) say('Tu vi đã đầy, hãy đột phá trước.', 'warn');
+      else { state.contrib -= 20; const g = Math.min(room, weeklyGain() * 4); state.exp += g; say(`Đọc kinh thư, tu vi +${fmt(g)}.`, 'good'); }
       done();
     } },
   ]);

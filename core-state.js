@@ -17,6 +17,8 @@ export function newState(name, gender) {
     char: null,                         // linh căn, thể chất, xuất thân, chỉ số
     mind: 100,                          // tâm cảnh 0-100
     weather: null,                      // { id, until }: thời tiết hiện tại và ngày kết thúc
+    cultivating: false,                 // đang tu luyện theo thời gian thực
+    dayAcc: 0,                          // phần ngày game tích lũy giữa các giây
   };
 }
 
@@ -79,7 +81,16 @@ export function cultivateFactors() {
     ['Thời tiết', expMod()],
   ];
 }
-// Tu vi nhận mỗi ngày: trung bình 11 mỗi tuần ở Luyện Khí, x5 mỗi cảnh giới
+// ---- TU LUYỆN THEO THỜI GIAN THỰC (chỉnh số ở đây) ----
+export const BASE_RATE = 11;        // tu vi mỗi giây ở Luyện Khí (x5 mỗi cảnh giới)
+export const BINH_CANH_RATE = 0.1;  // tu vi mỗi giây khi gặp bình cảnh (cũng x5 mỗi cảnh giới)
+export const DAY_PER_SEC = 0.2;     // 1 giây thật = 0.2 ngày trong game (5 giây = 1 ngày)
+// Bình cảnh: tầng 9 (đỉnh phong), chỉ còn chờ phá cảnh giới nên tu vi tăng rất chậm
+export const isBinhCanh = () => state.stage >= 9;
+export const cultivateRate = () => cultivateFactors().reduce(
+  (v, f) => v * f[1], (isBinhCanh() ? BINH_CANH_RATE : BASE_RATE) * Math.pow(5, state.realm));
+
+// Tu vi nhận mỗi ngày (bản cũ, không còn dùng cho tu luyện): trung bình 11 mỗi tuần ở Luyện Khí, x5 mỗi cảnh giới
 export const dailyGain = () =>
   cultivateFactors().reduce((v, f) => v * f[1], (11 / 7) * Math.pow(5, state.realm) * (0.85 + Math.random() * 0.3));
 

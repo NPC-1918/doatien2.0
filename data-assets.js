@@ -10,6 +10,6 @@ export const IMAGES = {
 // Vị trí cắt ảnh trong khung cảnh (% theo chiều dọc)
 export const FOCUS = { tuluyen: 89, lichluyen: 40, tongmon: 45, lucnghe: 48 };
 // Tab nào dùng ảnh nào (Túi đồ dùng chung ảnh động phủ)
-export const TAB_SCENE = { tuluyen: 'tuluyen', tuido: 'tuluyen', lichluyen: 'lichluyen', lucnghe: 'lucnghe', tongmon: 'tongmon' };
+export const TAB_SCENE = { tuluyen: 'tuluyen', tuido: 'tuluyen', caidat: 'tuluyen', lichluyen: 'lichluyen', lucnghe: 'lucnghe', tongmon: 'tongmon' };
 // Cho bản demo: nếu có, thay đường dẫn ảnh bằng dữ liệu nhúng sẵn
 export const EMBED = {};

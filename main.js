@@ -5,12 +5,13 @@ import { save, load, hasSave, wipe } from './core-save.js';
 import { say, clearStory, choices, renderHud, renderTabs, setBg, clearStage, askName } from './core-ui.js';
 import { TAB_SCENE } from './data-assets.js';
 import { chooseChar, ensureChar } from './systems-char.js';
-import { cultivate, breakthrough } from './systems-cultivate.js';
+import { toggleCultivate, breakthrough, cultivateTick, showCultLine } from './systems-cultivate.js';
 import { explore, hunt } from './systems-explore.js';
 import { arts } from './systems-arts.js';
 import { sect } from './systems-sect.js';
 import { bag } from './systems-bag.js';
-import { statusButton, closeStatus, weatherNews } from './systems-status.js';
+import { statusButton, closeStatus, weatherNews, openStatus } from './systems-status.js';
+import { openCharacter, updatePanelLive } from './systems-panel.js';
 import { closeBattle } from './systems-battle.js';
 
 // ---- TỰ ĐỘNG LƯU ----
@@ -27,13 +28,55 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 setInterval(flush, 20000);
 
 const TABS = [
+  { id: 'nhanvat', seal: '人', label: 'Nhân vật' },   // mở bảng thông tin nhân vật
   { id: 'tuluyen', seal: '修', label: 'Tu luyện' },
-  { id: 'tuido', seal: '囊', label: 'Túi đồ' },
   { id: 'lichluyen', seal: '戰', label: 'Lịch luyện' },
   { id: 'lucnghe', seal: '藝', label: 'Lục nghệ' },
   { id: 'tongmon', seal: '宗', label: 'Tông môn' },
+  { id: 'them', seal: '多', label: 'Thêm' },          // mở hàng tab nhỏ bên dưới
+];
+// Tab nhỏ của nút "Thêm". Muốn thêm tab nhỏ: thêm một dòng ở đây + một nhánh trong tabMenu()/onSub().
+const SUB = [
+  { id: 'tuido', seal: '囊', label: 'Túi đồ' },
+  { id: 'thienco', seal: '天', label: 'Thiên Cơ' },
+  { id: 'caidat', seal: '設', label: 'Cài đặt' },
 ];
 let tab = 'tuluyen';
+let moreOpen = false, panelOpen = false;
+
+function renderNav() {
+  const inSub = SUB.some((s) => s.id === tab);
+  const active = panelOpen ? 'nhanvat' : moreOpen ? 'them' : inSub ? 'them' : tab;
+  renderTabs(TABS, active, onTab, moreOpen ? { items: SUB, active: tab, onPick: onSub } : null);
+}
+function onTab(id) {
+  if (id === 'nhanvat') {
+    moreOpen = false; panelOpen = true; renderNav();
+    return openCharacter(() => { panelOpen = false; renderNav(); });
+  }
+  if (id === 'them') { moreOpen = !moreOpen; return renderNav(); }
+  tab = id; moreOpen = false; home();
+}
+function onSub(id) {
+  moreOpen = false;
+  if (id === 'thienco') { renderNav(); return openStatus(); }
+  tab = id; home();
+}
+// Bấm ra ngoài thanh tab thì đóng hàng tab nhỏ
+document.addEventListener('click', (e) => {
+  if (moreOpen && !e.target.closest('#tabs')) { moreOpen = false; renderNav(); }
+});
+
+// Nhịp tu luyện: mỗi giây một lần, chỉ chạy khi đang ở tab Tu luyện
+let lastTick = performance.now();
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(2, (now - lastTick) / 1000);
+  lastTick = now;
+  if (!playing || tab !== 'tuluyen' || document.hidden) return;
+  if (cultivateTick(dt, home)) return;
+  weatherNews();
+  updatePanelLive();
+}, 1000);
 
 // Vẽ lại tab hiện tại (mọi hành động xong đều gọi hàm này)
 function home() {
@@ -45,7 +88,7 @@ function home() {
   weatherNews();
   statusButton(true);
   renderHud();
-  renderTabs(TABS, tab, (id) => { tab = id; home(); });
+  renderNav();
   if (state.ascended) return endScreen('Bạn vượt qua thiên kiếp cuối cùng, phi thăng tiên giới. Đại đạo viên mãn!');
   if (state.age >= state.lifespan) return endScreen('Thọ nguyên cạn kiệt, bạn tọa hóa trong tiếng gió núi.');
   playing = true;
@@ -54,11 +97,15 @@ function home() {
 }
 
 function tabMenu() {
-  if (tab === 'tuluyen') choices([
-    { label: '🧘 Tu luyện (7 ngày)', fn: () => cultivate(7, home) },
-    { label: '🏔️ Bế quan (30 ngày)', fn: () => cultivate(30, home) },
-    { label: '🕯️ Bế tử quan (1 năm)', fn: () => cultivate(365, home) },
-    { label: '⚡ Đột phá', fn: () => breakthrough(home) },
+  if (tab === 'tuluyen') {
+    showCultLine();
+    choices([
+      { label: state.cultivating ? '⏸️ Dừng tu luyện' : '🧘 Bắt đầu tu luyện', fn: () => toggleCultivate(home) },
+      { label: '⚡ Đột phá', fn: () => breakthrough(home) },
+    ]);
+  }
+  else if (tab === 'caidat') choices([
+    { label: '💾 Lưu game', fn: () => { save(state); say('Đã lưu.', 'good'); } },
     { label: '🗑️ Làm lại từ đầu', fn: askReset },
   ]);
   else if (tab === 'tuido') bag(home);
@@ -97,7 +144,7 @@ function newGame() {
 function begin(name, gender) {
   playing = false;
   setState(newState(name.slice(0, 20), gender));
-  tab = 'tuluyen';
+  tab = 'tuluyen'; moreOpen = false;
   clearStory();
   renderHud();
   chooseChar(() => {
