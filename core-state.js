@@ -1,6 +1,7 @@
 // LÕI: chỉ số khởi đầu và các hàm tính toán dùng chung.
 import { SWORDS } from './data-items.js';
 import { WEATHERS } from './data-weather.js';
+import { LINH_CAN, THE_CHAT, XUAT_THAN } from './data-char.js';
 
 export function newState(name, gender) {
   return {
@@ -13,6 +14,8 @@ export function newState(name, gender) {
     pets: [],                            // linh thú đã thuần hóa
     art: { dan: 0, phu: 0, khi: 0, thuan: 0, toan: 0 }, // số lần luyện từng nghệ
     ascended: false,
+    char: null,                         // linh căn, thể chất, xuất thân, chỉ số
+    mind: 100,                          // tâm cảnh 0-100
     weather: null,                      // { id, until }: thời tiết hiện tại và ngày kết thúc
   };
 }
@@ -28,7 +31,20 @@ export const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 export const pick = (arr) => arr[rand(0, arr.length - 1)];
 export const chance = (p) => Math.random() < p;
 
-export const getMaxHp = () => 100 + state.realm * 200 + (state.stage - 1) * 20;
+// Căn cơ (xem data-char.js)
+const find = (list, id, d) => list.find((x) => x.id === id) || list.find((x) => x.id === d);
+export const getTraits = () => ({
+  linhcan: find(LINH_CAN, state.char?.linhcan, 'tam'),
+  thechat: find(THE_CHAT, state.char?.thechat, 'pham'),
+  xuatthan: find(XUAT_THAN, state.char?.xuatthan, 'nong'),
+});
+export const stat = (k) => state.char?.[k] ?? 5;
+// Thần thức mạnh thêm 3 điểm mỗi cảnh giới
+export const getSense = () => stat('thanthuc') + state.realm * 3;
+const body = (k) => getTraits().thechat[k] ?? 1;
+
+export const getMaxHp = () => Math.round(
+  (100 + state.realm * 200 + (state.stage - 1) * 20) * body('hp') * (0.85 + stat('khihuyet') * 0.03));
 
 function rollWeather() {
   let r = Math.random() * WEATHERS.reduce((s, w) => s + w.w, 0);
@@ -42,13 +58,30 @@ export function getWeather() {
 }
 const mod = (k) => getWeather()[k] ?? 1;
 
-export const getBaseAtk = () =>
-  10 + state.realm * 60 + (state.stage - 1) * 4 + SWORDS[state.sword].atk +
-  state.pets.reduce((s, p) => s + p.bonus, 0);
-export const getBaseDef = () => 2 + state.realm * 12 + (state.stage - 1);
+export const getBaseAtk = () => Math.round(
+  (10 + state.realm * 60 + (state.stage - 1) * 4 + SWORDS[state.sword].atk +
+  state.pets.reduce((s, p) => s + p.bonus, 0)) * body('atk') * (getTraits().linhcan.atk ?? 1));
+export const getBaseDef = () => Math.round((2 + state.realm * 12 + (state.stage - 1)) * body('def'));
 export const getAtk = () => Math.round(getBaseAtk() * mod('atk'));
 export const getDef = () => Math.round(getBaseDef() * mod('def'));
 export const expMod = () => mod('exp');
+
+// Các hệ số tốc độ tu luyện (hiện trong bảng Thiên Cơ)
+export function cultivateFactors() {
+  const left = (state.lifespan - state.age) / state.lifespan;
+  return [
+    ['Linh căn', getTraits().linhcan.speed],
+    ['Thể chất', body('speed')],
+    ['Căn cốt', 0.75 + stat('cancot') * 0.05],
+    ['Tâm cảnh', 0.5 + state.mind / 200],
+    ['Thương thế', state.hp < getMaxHp() * 0.5 ? 0.7 : 1],
+    ['Tuổi thọ', state.age < 30 ? 1.15 : left < 0.2 ? 0.7 : 1],
+    ['Thời tiết', expMod()],
+  ];
+}
+// Tu vi nhận mỗi ngày: trung bình 11 mỗi tuần ở Luyện Khí, x5 mỗi cảnh giới
+export const dailyGain = () =>
+  cultivateFactors().reduce((v, f) => v * f[1], (11 / 7) * Math.pow(5, state.realm) * (0.85 + Math.random() * 0.3));
 
 // Cấp của một nghệ: cứ 5 lần luyện lên 1 cấp
 export const artLv = (k) => 1 + Math.floor(state.art[k] / 5);
@@ -60,12 +93,14 @@ export function heal(n) {
   return state.hp - before;
 }
 export function hurt(n) { state.hp = Math.max(0, state.hp - Math.round(n)); }
-export function advanceTime(days) {
+export function advanceTime(days, secluded) {
+  // Ngồi lâu thì tâm cảnh giảm, ra ngoài thì hồi lại
+  state.mind = Math.max(0, Math.min(100, state.mind + days * (secluded ? -0.25 * Math.max(0.4, 1 - (getSense() - 5) * 0.05) : 4)));
   // Thời tiết xấu bào mòn máu trong những ngày còn hiệu lực (không làm chết)
   const w = getWeather();
-  if (w.dmg) {
+  if (w.dmg && !getTraits().thechat.antiWeather) {
     const n = Math.min(days, state.weather.until - state.day);
-    state.hp = Math.max(1, state.hp - Math.round(getMaxHp() * w.dmg * n));
+    state.hp = Math.max(1, state.hp - getMaxHp() * w.dmg * n);
   }
   state.day += days;
   state.age = 16 + Math.floor(state.day / 365);

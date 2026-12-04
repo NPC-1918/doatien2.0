@@ -69,6 +69,7 @@ export function act(kind, dmg, hpAfter) {
   const f = foe, hp = state.hp, max = getMaxHp();
   later(start - now, () => {
     if (kind === 'heal') { float('me', '💊 +HP', 'heal'); play(q('.me'), 'healing', 600); setHp('me', hp, max); return; }
+    if (kind === 'dodge') { float('me', '👁️ Né', 'heal'); return; }
     if (kind === 'ward') { float('me', '🛡️ Hộ thân', 'heal'); play(q('.me'), 'warded', 900); return; }
     const mine = kind !== 'foe', from = mine ? 'me' : 'enemy', to = mine ? 'enemy' : 'me';
     play(q('.' + from), 'lunge', 400);

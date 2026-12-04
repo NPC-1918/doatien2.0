@@ -46,12 +46,21 @@
   font: inherit; color: var(--text); padding: 8px 14px; cursor: pointer;
   background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px;
 }
+/* Thanh tab kiểu giấy cổ, chữ ấn trong khung vuông */
+#tabs { background: #ddd0b6; padding: 6px 4px; border-radius: 8px; }
 #tabs button {
-  font: inherit; font-size: 0.72rem; color: var(--text-dim); cursor: pointer;
-  background: var(--panel); border: 1px solid var(--accent-soft); border-radius: 8px;
-  padding: 8px 2px; min-height: 44px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-width: 0; padding: 7px 0 5px; font: inherit; font-size: .74rem; cursor: pointer;
+  color: #2e2420; background: #f2e8d2; border: 1.5px solid #9c1f1f; border-radius: 7px;
 }
-#tabs button.on { color: var(--gold); border-color: var(--gold); background: rgba(122, 29, 29, 0.75); }
+#tabs .seal {
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; color: #9c1f1f; border: 1.5px solid #9c1f1f; border-radius: 3px;
+}
+#tabs .name { white-space: nowrap; }
+#tabs button.on { color: #f8efdc; background: #a31e1e; }
+#tabs button.on .seal { color: #f8efdc; border-color: #f8efdc; }
+#tabs:empty { display: none; }
 
 /* Bảng trạng thái thu nhỏ, đè lên góc dưới trái ảnh */
 #scene #hud {

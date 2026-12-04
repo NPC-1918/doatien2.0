@@ -1,5 +1,5 @@
 // HỆ THỐNG: dùng đan dược và luyện đan.
-import { state, chance, heal, getMaxHp, weeklyGain, artLv } from './core-state.js';
+import { state, chance, heal, getMaxHp, weeklyGain, artLv, getSense } from './core-state.js';
 import { PILLS } from './data-items.js';
 import { say, choices, renderHud } from './core-ui.js';
 
@@ -36,7 +36,7 @@ function brew(key, back) {
   else {
     state.herb -= p.herb;
     state.art.dan++;
-    if (chance(Math.min(0.95, 0.7 + artLv('dan') * 0.03))) { state.pills[key]++; say(`Luyện thành 1 viên ${p.name}. ${p.desc}.`, 'good'); }
+    if (chance(Math.min(0.95, 0.7 + artLv('dan') * 0.03 + (getSense() - 5) * 0.01))) { state.pills[key]++; say(`Luyện thành 1 viên ${p.name}. ${p.desc}.`, 'good'); }
     else say('Đan lô nổ tung, luyện thất bại, mất hết linh thảo.', 'bad');
   }
   alchemy(back);

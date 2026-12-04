@@ -1,5 +1,5 @@
 // HỆ THỐNG: thám hiểm và chiến đấu.
-import { state, rand, chance, heal, hurt, getMaxHp, getAtk, getDef, advanceTime } from './core-state.js';
+import { state, rand, chance, heal, hurt, getMaxHp, getAtk, getDef, advanceTime, stat, getSense } from './core-state.js';
 import { REALMS } from './data-realms.js';
 import { EVENTS } from './data-events.js';
 import { usePill } from './systems-alchemy.js';
@@ -17,8 +17,8 @@ export function explore(done) {
   advanceTime(2);
   const ev = weightedPick(EVENTS);
   const S = Math.pow(5, state.realm), G = Math.pow(3, state.realm);
-  const L = state.luck > 0 ? 2 : 1;
-  if (L > 1) { state.luck = 0; say('Quẻ cát phát huy, thu hoạch gấp đôi!', 'good'); }
+  const L = state.luck > 0 || chance((stat('khivan') - 5) * 0.04) ? 2 : 1;
+  if (L > 1) { state.luck = 0; say('Cơ duyên hưng thịnh, thu hoạch gấp đôi!', 'good'); }
   say(ev.text);
   if (ev.herb)  { const n = rand(...ev.herb) * L; state.herb += n; say(`Linh thảo +${n}`, 'good'); }
   if (ev.stone) { const n = rand(...ev.stone) * G * L; state.stone += n; say(`Linh thạch +${n}`, 'good'); }
@@ -75,6 +75,13 @@ function strike(foe, done, mult) {
 }
 
 function foeTurn(foe, done) {
+  // Thần thức cao thì nhìn thấu đòn đánh (tối đa né 30%)
+  if (chance(Math.min(0.3, (getSense() - 3) * 0.015))) {
+    say(`Thần thức cảnh báo, bạn né được đòn của ${foe.name}!`, 'good');
+    act('dodge');
+    state.guard = 0;
+    return round(foe, done);
+  }
   let dmg = Math.max(1, Math.round((foe.atk * rand(85, 115)) / 100 - getDef()));
   if (state.guard) { dmg = Math.ceil(dmg * 0.4); state.guard = 0; }
   hurt(dmg);

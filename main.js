@@ -4,6 +4,7 @@ import { state, newState, setState } from './core-state.js';
 import { save, load, hasSave, wipe } from './core-save.js';
 import { say, clearStory, choices, renderHud, renderTabs, setBg, clearStage, askName } from './core-ui.js';
 import { TAB_SCENE } from './data-assets.js';
+import { chooseChar, ensureChar } from './systems-char.js';
 import { cultivate, breakthrough } from './systems-cultivate.js';
 import { explore, hunt } from './systems-explore.js';
 import { arts } from './systems-arts.js';
@@ -13,11 +14,11 @@ import { statusButton, closeStatus, weatherNews } from './systems-status.js';
 import { closeBattle } from './systems-battle.js';
 
 const TABS = [
-  { id: 'tuluyen', label: '🧘 Tu luyện' },
-  { id: 'tuido', label: '🎒 Túi đồ' },
-  { id: 'lichluyen', label: '⚔️ Lịch luyện' },
-  { id: 'lucnghe', label: '🔥 Lục nghệ' },
-  { id: 'tongmon', label: '🏯 Tông môn' },
+  { id: 'tuluyen', seal: '修', label: 'Tu luyện' },
+  { id: 'tuido', seal: '囊', label: 'Túi đồ' },
+  { id: 'lichluyen', seal: '戰', label: 'Lịch luyện' },
+  { id: 'lucnghe', seal: '藝', label: 'Lục nghệ' },
+  { id: 'tongmon', seal: '宗', label: 'Tông môn' },
 ];
 let tab = 'tuluyen';
 
@@ -27,6 +28,7 @@ function home() {
   closeBattle();
   closeStatus();
   setBg(TAB_SCENE[tab]);
+  ensureChar();
   weatherNews();
   statusButton(true);
   renderHud();
@@ -41,6 +43,7 @@ function tabMenu() {
   if (tab === 'tuluyen') choices([
     { label: '🧘 Tu luyện (7 ngày)', fn: () => cultivate(7, home) },
     { label: '🏔️ Bế quan (30 ngày)', fn: () => cultivate(30, home) },
+    { label: '🕯️ Bế tử quan (1 năm)', fn: () => cultivate(365, home) },
     { label: '⚡ Đột phá', fn: () => breakthrough(home) },
     { label: '🗑️ Làm lại từ đầu', fn: askReset },
   ]);
@@ -80,8 +83,12 @@ function begin(name, gender) {
   setState(newState(name.slice(0, 20), gender));
   tab = 'tuluyen';
   clearStory();
-  say(`Đạo hữu ${state.name}, con đường tu tiên bắt đầu từ đây.`, 'title');
-  home();
+  renderHud();
+  chooseChar(() => {
+    clearStory();
+    say(`Đạo hữu ${state.name}, con đường tu tiên bắt đầu từ đây.`, 'title');
+    home();
+  });
 }
 
 function startScreen() {

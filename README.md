@@ -2,6 +2,11 @@
 
 Game tu tiên dạng text chạy trên trình duyệt. **Code nằm ở thư mục gốc, toàn bộ ảnh nằm trong thư mục `img/`.**
 
+## Căn cơ và tu luyện
+
+Linh căn, thể chất, xuất thân, căn cốt, khí huyết, khí vận, thần thức: sửa trong `data-char.js`, logic ở `systems-char.js`.
+Tu luyện tính theo từng ngày, tự xuất quan khi chạm bình cảnh.
+
 ## 5 tab trong game
 
 | Tab | Nội dung |

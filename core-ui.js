@@ -54,7 +54,8 @@ export function choices(list) {
 // Thanh 5 tab ở dưới cùng
 export function renderTabs(tabs, active, onPick) {
   el('tabs').replaceChildren(...tabs.map((t) => {
-    const b = make('button', t.id === active ? 'on' : '', t.label);
+    const b = make('button', t.id === active ? 'on' : '');
+    b.append(make('span', 'seal', t.seal), make('span', 'name', t.label));
     b.type = 'button';
     b.onclick = () => onPick(t.id);
     return b;

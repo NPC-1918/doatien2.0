@@ -1,12 +1,12 @@
 // HỆ THỐNG: Lục nghệ (luyện đan ở systems-alchemy.js). Cứ 5 lần luyện lên 1 cấp, tỉ lệ thành công tăng.
-import { state, chance, rand, pick, artLv, advanceTime } from './core-state.js';
+import { state, chance, rand, pick, artLv, advanceTime, getSense } from './core-state.js';
 import { TALISMANS, SWORDS } from './data-items.js';
 import { REALMS } from './data-realms.js';
 import { alchemy } from './systems-alchemy.js';
 import { say, choices, renderHud, fmt } from './core-ui.js';
 
 const G = () => Math.pow(3, state.realm); // hệ số giá theo cảnh giới
-const rate = (base, k) => Math.min(0.95, base + artLv(k) * 0.03);
+const rate = (base, k) => Math.min(0.95, base + artLv(k) * 0.03 + (getSense() - 5) * 0.01);
 
 export function arts(done) {
   renderHud();
