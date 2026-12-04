@@ -1,6 +1,6 @@
 # Tu Tiên Lộ
 
-Game tu tiên dạng text chạy trên trình duyệt. **Tất cả file nằm chung một cấp, không có thư mục con**, nên up thẳng lên GitHub (kể cả bằng điện thoại) được ngay.
+Game tu tiên dạng text chạy trên trình duyệt. **Code nằm ở thư mục gốc, toàn bộ ảnh nằm trong thư mục `img/`.**
 
 ## 5 tab trong game
 
@@ -19,7 +19,7 @@ Game tu tiên dạng text chạy trên trình duyệt. **Tất cả file nằm c
 
 ## Danh sách file (34 file)
 
-**Ảnh (7 file)**: `hero-nam.png`, `hero-nu.png`, `bg-dong-phu-nam.jpg`, `bg-dong-phu-nu.jpg`, `bg-chien-truong.jpg`, `bg-tong-mon.jpg`, `bg-luyen-dan.jpg`
+**Ảnh (7 file, trong `img/`)**: `hero-nam.png`, `hero-nu.png`, `bg-dong-phu-nam.jpg`, `bg-dong-phu-nu.jpg`, `bg-chien-truong.jpg`, `bg-tong-mon.jpg`, `bg-luyen-dan.jpg`
 
 | Muốn sửa | Mở file |
 |---|---|
@@ -49,12 +49,12 @@ Quy ước tên: `core-` là lõi, `data-` là dữ liệu, `systems-` là tính
 
 1. Giải nén file zip, được các file nằm chung một chỗ.
 2. Vào GitHub, tạo repo mới (ví dụ `tu-tien-loc`).
-3. Chọn **Add file, Upload files**, chọn hết file (nhớ chọn cả 5 ảnh `.jpg`). Nếu chọn một lần không hết, up làm 2 đợt rồi Commit từng đợt.
+3. Chọn **Add file, Upload files**, chọn hết file code; ảnh up vào thư mục `img/`. Nếu chọn một lần không hết, up làm 2 đợt rồi Commit từng đợt.
 4. Commit lên nhánh `main`.
 5. Vào **Settings, Pages**, chọn nhánh `main`, thư mục `/ (root)`, Save.
 6. Chờ khoảng 1 phút rồi mở link GitHub Pages để chơi.
 
-Lỗi hay gặp: ảnh không hiện thì kiểm tra tên file (GitHub phân biệt chữ hoa, chữ thường) và chắc chắn đã up đủ 5 ảnh.
+Lỗi hay gặp: ảnh không hiện thì kiểm tra tên file (GitHub phân biệt chữ hoa, chữ thường) và chắc chắn đã up đủ 7 ảnh vào `img/`.
 
 ## Chạy thử trên máy
 
@@ -62,7 +62,7 @@ Game dùng ES module nên không mở trực tiếp bằng `file://` được. C
 
 ## Đổi ảnh nền
 
-Up ảnh mới **cùng tên** đè lên ảnh cũ là xong. Muốn đổi tên ảnh thì sửa trong `data-assets.js`.
+Up ảnh mới **cùng tên** vào thư mục `img/`, đè lên ảnh cũ là xong. Muốn đổi tên ảnh thì sửa trong `data-assets.js`.
 
 ## Thêm tính năng
 

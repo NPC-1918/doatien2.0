@@ -1,11 +1,11 @@
-// DỮ LIỆU: ảnh nền. Tất cả ảnh để cùng chỗ với index.html (không có thư mục).
-// Muốn đổi ảnh: up ảnh mới cùng tên đè lên, hoặc sửa tên file ở đây.
+// DỮ LIỆU: ảnh nền. Tất cả ảnh nằm trong thư mục img/
+// Muốn đổi ảnh: up ảnh mới cùng tên vào img/ đè lên, hoặc sửa tên file ở đây.
 export const IMAGES = {
-  tuluyen_nam: 'bg-dong-phu-nam.jpg',   // động phủ + nhân vật nam
-  tuluyen_nu:  'bg-dong-phu-nu.jpg',    // động phủ + nhân vật nữ
-  lichluyen:   'bg-chien-truong.jpg',   // chiến trường
-  tongmon:     'bg-tong-mon.jpg',       // tông môn
-  lucnghe:     'bg-luyen-dan.jpg',      // phòng luyện đan
+  tuluyen_nam: 'img/bg-dong-phu-nam.jpg',   // động phủ + nhân vật nam
+  tuluyen_nu:  'img/bg-dong-phu-nu.jpg',    // động phủ + nhân vật nữ
+  lichluyen:   'img/bg-chien-truong.jpg',   // chiến trường
+  tongmon:     'img/bg-tong-mon.jpg',       // tông môn
+  lucnghe:     'img/bg-luyen-dan.jpg',      // phòng luyện đan
 };
 // Vị trí cắt ảnh trong khung cảnh (% theo chiều dọc)
 export const FOCUS = { tuluyen: 89, lichluyen: 40, tongmon: 45, lucnghe: 48 };

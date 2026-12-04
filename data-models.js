@@ -1,6 +1,6 @@
 // DỮ LIỆU: model trên chiến trường.
-// Muốn dùng ảnh riêng cho yêu thú: thêm img: 'ten-anh.png' (nền trong suốt) vào dòng đó.
-export const HEROES = { nam: 'hero-nam.png', nu: 'hero-nu.png' };
+// Muốn dùng ảnh riêng cho yêu thú: thêm img: 'img/ten-anh.png' (nền trong suốt) vào dòng đó.
+export const HEROES = { nam: 'img/hero-nam.png', nu: 'img/hero-nu.png' };
 export const MODELS = {
   'Sói Hoang':       { icon: '🐺', aura: '#c9c9c9' },
   'Xà Độc':          { icon: '🐍', aura: '#6fe06f' },
