@@ -31,13 +31,14 @@ export function charLines() {
 }
 
 // Màn chọn căn cơ khi tạo nhân vật, được đổi tối đa 3 lần
-export function chooseChar(done, left = 3) {
+export function chooseChar(done, left = 3, keepLinhcan) {
   state.char = rollChar();
+  if (keepLinhcan) state.char.linhcan = keepLinhcan;   // luân hồi: giữ linh căn
   say('— Trắc linh thạch phát sáng —', 'title');
   charLines().forEach((l) => say(l));
   choices([
     { label: '✅ Nhận mệnh', fn: () => { applyStart(); state.hp = getMaxHp(); done(); } },
-    { label: `🎲 Trắc lại (${left})`, disabled: !left, fn: () => chooseChar(done, left - 1) },
+    { label: `🎲 Trắc lại (${left})`, disabled: !left, fn: () => chooseChar(done, left - 1, keepLinhcan) },
   ]);
 }
 

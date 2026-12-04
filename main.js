@@ -10,7 +10,7 @@ import { explore, hunt } from './systems-explore.js';
 import { arts } from './systems-arts.js';
 import { sect } from './systems-sect.js';
 import { bag } from './systems-bag.js';
-import { statusButton, closeStatus, weatherNews, openStatus } from './systems-status.js';
+import { statusButton, closeStatus, weatherNews } from './systems-status.js';
 import { openCharacter, updatePanelLive } from './systems-panel.js';
 import { closeBattle } from './systems-battle.js';
 
@@ -38,7 +38,6 @@ const TABS = [
 // Tab nhỏ của nút "Thêm". Muốn thêm tab nhỏ: thêm một dòng ở đây + một nhánh trong tabMenu()/onSub().
 const SUB = [
   { id: 'tuido', seal: '囊', label: 'Túi đồ' },
-  { id: 'thienco', seal: '天', label: 'Thiên Cơ' },
   { id: 'caidat', seal: '設', label: 'Cài đặt' },
 ];
 let tab = 'tuluyen';
@@ -59,13 +58,13 @@ function onTab(id) {
 }
 function onSub(id) {
   moreOpen = false;
-  if (id === 'thienco') { renderNav(); return openStatus(); }
   tab = id; home();
 }
 // Bấm ra ngoài thanh tab thì đóng hàng tab nhỏ
+// (pha capture: chạy trước khi nút bị dựng lại, nếu không target đã rời DOM và hàng tab đóng ngay)
 document.addEventListener('click', (e) => {
   if (moreOpen && !e.target.closest('#tabs')) { moreOpen = false; renderNav(); }
-});
+}, true);
 
 // Nhịp tu luyện: mỗi giây một lần, chỉ chạy khi đang ở tab Tu luyện
 let lastTick = performance.now();
@@ -106,6 +105,7 @@ function tabMenu() {
   }
   else if (tab === 'caidat') choices([
     { label: '💾 Lưu game', fn: () => { save(state); say('Đã lưu.', 'good'); } },
+    { label: '☯️ Luân hồi', fn: askReincarnate },
     { label: '🗑️ Làm lại từ đầu', fn: askReset },
   ]);
   else if (tab === 'tuido') bag(home);
@@ -123,7 +123,34 @@ function endScreen(text) {
   say(text, 'title');
   say(`Bạn đã sống ${state.age} năm, đạt cảnh giới ${state.realm + 1}/5.`);
   wipe();
-  choices([{ label: '🔁 Tu tiên lại từ đầu', fn: startScreen }]);
+  choices([
+    { label: '☯️ Luân hồi (giữ linh căn, roll lại thể chất & thế gia)', fn: reincarnate },
+    { label: '🔁 Tu tiên lại từ đầu', fn: startScreen },
+  ]);
+}
+
+// LUÂN HỒI: làm lại một kiếp mới. Giữ đạo hiệu, linh căn và số kiếp (mỗi kiếp +10% tốc độ tu luyện);
+// thể chất, xuất thân (thế gia) và chỉ số được roll lại, được trắc lại tối đa 3 lần.
+function askReincarnate() {
+  say('Luân hồi: tu vi, cảnh giới, đồ đạc đều trở về ban đầu. Giữ lại đạo hiệu và linh căn; thể chất, thế gia được roll lại. Mỗi kiếp tốc độ tu luyện +10%.', 'warn');
+  choices([{ label: '☯️ Nhập luân hồi', fn: reincarnate }, { label: '↩️ Hủy', fn: home }]);
+}
+
+function reincarnate() {
+  playing = false;
+  const keep = { name: state.name, gender: state.gender, reborn: (state.reborn || 0) + 1, linhcan: state.char?.linhcan };
+  setState(newState(keep.name, keep.gender));
+  state.reborn = keep.reborn;
+  tab = 'tuluyen'; moreOpen = false; panelOpen = false;
+  clearStory(); clearStage(); closeBattle(); closeStatus(); statusButton(false);
+  renderTabs([], '', () => {});
+  renderHud();
+  say(`Nhập luân hồi, kiếp thứ ${state.reborn + 1}.`, 'title');
+  chooseChar(() => {
+    clearStory();
+    say(`Đạo hữu ${state.name}, kiếp thứ ${state.reborn + 1} bắt đầu.`, 'title');
+    home();
+  }, 3, keep.linhcan);
 }
 
 function askReset() {

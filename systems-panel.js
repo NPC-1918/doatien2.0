@@ -34,8 +34,8 @@ export function updatePanelLive() {
 
 function tabCan() {
   const t = getTraits(), c = state.char || {};
-  const tuchat = row('Linh căn', `${esc(t.linhcan.name)} (x${t.linhcan.speed})`) + row('Thể chất', esc(t.thechat.name)) +
-    `<p class="pd">${esc(t.thechat.desc || '')}</p>` + row('Xuất thân', esc(t.xuatthan.name)) + `<p class="pd">${esc(t.xuatthan.desc || '')}</p>`;
+  const tuchat = (state.reborn ? row('Luân hồi', `Kiếp thứ ${state.reborn + 1}`) : '') + row('Linh căn', `${esc(t.linhcan.name)} (x${t.linhcan.speed})`) + row('Thể chất', esc(t.thechat.name)) +
+    `<p class="pd">${esc(t.thechat.desc || '')}</p>` + row('Thế gia', esc(t.xuatthan.name)) + `<p class="pd">${esc(t.xuatthan.desc || '')}</p>`;
   const chiso = Object.keys(STATS).map((k) => row(STATS[k].name, k === 'thanthuc' ? getSense() : `${c[k] ?? 5}/10`)).join('') +
     row('Công / Thủ', `${fmt(getAtk())} / ${fmt(getDef())}`);
   const w = getWeather();

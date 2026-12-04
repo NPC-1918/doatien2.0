@@ -17,6 +17,7 @@ export function newState(name, gender) {
     char: null,                         // linh căn, thể chất, xuất thân, chỉ số
     mind: 100,                          // tâm cảnh 0-100
     weather: null,                      // { id, until }: thời tiết hiện tại và ngày kết thúc
+    reborn: 0,                          // số lần luân hồi
     cultivating: false,                 // đang tu luyện theo thời gian thực
     dayAcc: 0,                          // phần ngày game tích lũy giữa các giây
   };
@@ -79,6 +80,7 @@ export function cultivateFactors() {
     ['Thương thế', state.hp < getMaxHp() * 0.5 ? 0.7 : 1],
     ['Tuổi thọ', state.age < 30 ? 1.15 : left < 0.2 ? 0.7 : 1],
     ['Thời tiết', expMod()],
+    ['Luân hồi', 1 + 0.1 * (state.reborn || 0)],
   ];
 }
 // ---- TU LUYỆN THEO THỜI GIAN THỰC (chỉnh số ở đây) ----
