@@ -1,8 +1,10 @@
-// HỆ THỐNG: Tông môn (nhiệm vụ, mua linh thảo, tàng kinh các).
+// HỆ THỐNG: Tông môn (nhiệm vụ, mua linh thảo, tàng kinh các, cống hiến vật phẩm, quyên góp, đổi đồ).
+// Phần cống hiến / quyên góp / đổi đồ nằm ở systems-market.js (sectHall) để dùng chung bảng giá với chợ.
 import { state, rand, advanceTime, weeklyGain } from './core-state.js';
 import { HERB_PRICE } from './data-items.js';
 import { say, choices, renderHud, fmt } from './core-ui.js';
 import { expNeed } from './data-realms.js';
+import { sectHall } from './systems-market.js';
 
 export function sect(done) {
   const G = Math.pow(3, state.realm), price = HERB_PRICE * G * 5;
@@ -26,5 +28,6 @@ export function sect(done) {
       else { state.contrib -= 20; const g = Math.min(room, weeklyGain() * 4); state.exp += g; say(`Đọc kinh thư, tu vi +${fmt(g)}.`, 'good'); }
       done();
     } },
+    { label: '🏯 Cống hiến, quyên góp, đổi đồ', fn: () => sectHall(() => sect(done)) },
   ]);
 }

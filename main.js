@@ -9,6 +9,7 @@ import { toggleCultivate, breakthrough, cultivateTick, showCultLine } from './sy
 import { explore, hunt } from './systems-explore.js';
 import { arts } from './systems-arts.js';
 import { sect } from './systems-sect.js';
+import { market } from './systems-market.js';
 import { bag } from './systems-bag.js';
 import { statusButton, closeStatus, weatherNews } from './systems-status.js';
 import { openCharacter, updatePanelLive } from './systems-panel.js';
@@ -38,6 +39,7 @@ const TABS = [
 // Tab nhỏ của nút "Thêm". Muốn thêm tab nhỏ: thêm một dòng ở đây + một nhánh trong tabMenu()/onSub().
 const SUB = [
   { id: 'tuido', seal: '囊', label: 'Túi đồ' },
+  { id: 'cho', seal: '市', label: 'Chợ' },
   { id: 'caidat', seal: '設', label: 'Cài đặt' },
 ];
 let tab = 'tuluyen';
@@ -82,7 +84,7 @@ function home() {
   clearStage();
   closeBattle();
   closeStatus();
-  setBg(TAB_SCENE[tab]);
+  setBg(TAB_SCENE[tab] ?? TAB_SCENE.tongmon);   // tab 'cho' chưa có cảnh riêng thì dùng cảnh tông môn
   ensureChar();
   weatherNews();
   statusButton(true);
@@ -109,6 +111,7 @@ function tabMenu() {
     { label: '🗑️ Làm lại từ đầu', fn: askReset },
   ]);
   else if (tab === 'tuido') bag(home);
+  else if (tab === 'cho') market(home);
   else if (tab === 'lichluyen') choices([
     { label: '🗺️ Thám hiểm (2 ngày)', fn: () => explore(home) },
     { label: '🐺 Săn yêu thú (3 ngày)', fn: () => hunt(home) },
@@ -130,7 +133,7 @@ function endScreen(text) {
 }
 
 // LUÂN HỒI: làm lại một kiếp mới. Giữ đạo hiệu, linh căn và số kiếp (mỗi kiếp +10% tốc độ tu luyện);
-// thể chất, xuất thân (thế gia) và chỉ số được roll lại, được trắc lại tối đa 3 lần.
+// thể chất, xuất thân (thế gia), chủng tộc và chỉ số được roll lại một lần, không được trắc lại.
 function askReincarnate() {
   say('Luân hồi: tu vi, cảnh giới, đồ đạc đều trở về ban đầu. Giữ lại đạo hiệu và linh căn; thể chất, thế gia được roll lại. Mỗi kiếp tốc độ tu luyện +10%.', 'warn');
   choices([{ label: '☯️ Nhập luân hồi', fn: reincarnate }, { label: '↩️ Hủy', fn: home }]);
@@ -150,7 +153,7 @@ function reincarnate() {
     clearStory();
     say(`Đạo hữu ${state.name}, kiếp thứ ${state.reborn + 1} bắt đầu.`, 'title');
     home();
-  }, 3, keep.linhcan);
+  }, 0, keep.linhcan);
 }
 
 function askReset() {
