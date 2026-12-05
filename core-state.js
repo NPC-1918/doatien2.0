@@ -2,7 +2,7 @@
 import { SWORDS } from './data-items.js';
 import { WEATHERS } from './data-weather.js';
 import { LINH_CAN, THE_CHAT, XUAT_THAN } from './data-char.js';
-import { CONGPHAP_BY_ID } from './data-congphap.js';
+import { CONGPHAP_BY_ID, effBonus, rootClassOf } from './data-congphap.js';
 
 export function newState(name, gender) {
   return {
@@ -14,7 +14,8 @@ export function newState(name, gender) {
     tal: { ward: 0, fire: 0 },          // bùa
     pets: [],                            // linh thú đã thuần hóa
     art: { dan: 0, phu: 0, khi: 0, thuan: 0, toan: 0 }, // số lần luyện từng nghệ
-    cp: { owned: [], eq: {} },          // công pháp: đã học (id) và đang trang bị theo ô (tam, cong, thu, dacbiet)
+    cp: { owned: [], eq: {} },          // công pháp: đã học (id) và đang trang bị theo ô (8 ô: tam, cong, thu, dacbiet, tam2, cong2, thu2, dacbiet2)
+    race: 'nhan',                       // chủng tộc: nhan | yeu | ma (quyết định aura và hệ số công pháp)
     ascended: false,
     char: null,                         // linh căn, thể chất, xuất thân, chỉ số
     mind: 100,                          // tâm cảnh 0-100
@@ -50,9 +51,16 @@ const body = (k) => getTraits().thechat[k] ?? 1;
 
 // Công pháp (xem data-congphap.js). cpState tự tạo dữ liệu cho bản lưu cũ chưa có công pháp.
 export const cpState = () => (state.cp ||= { owned: [], eq: {} });
-// Tổng chỉ số k (tuvi, atk, def) của các công pháp đang trang bị
-export const cpBonus = (k) => Object.values(cpState().eq)
-  .reduce((s, id) => s + (CONGPHAP_BY_ID[id]?.bonus[k] || 0), 0);
+// Chủng tộc và loại linh căn của nhân vật (bản lưu cũ chưa có race thì coi là Nhân)
+export const getRace = () => state.race || 'nhan';
+export const getRoot = () => rootClassOf(getTraits().linhcan);
+// Tổng chỉ số k (tuvi, atk, def) của các công pháp đang trang bị.
+// Khác tộc chỉ nhận một phần (effBonus); căn pháp sai linh căn thì không có hiệu lực.
+export const cpBonus = (k) => Object.values(cpState().eq).reduce((s, id) => {
+  const c = CONGPHAP_BY_ID[id];
+  if (!c || (c.root && c.root !== getRoot())) return s;
+  return s + (effBonus(c, getRace())[k] || 0);
+}, 0);
 
 export const getMaxHp = () => Math.round(
   (100 + state.realm * 200 + (state.stage - 1) * 20) * body('hp') * (0.85 + stat('khihuyet') * 0.03));
