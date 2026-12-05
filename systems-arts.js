@@ -3,6 +3,7 @@ import { state, chance, rand, pick, artLv, advanceTime, getSense } from './core-
 import { TALISMANS, SWORDS } from './data-items.js';
 import { REALMS } from './data-realms.js';
 import { alchemy } from './systems-alchemy.js';
+import { congPhap } from './systems-congphap.js';
 import { say, choices, renderHud, fmt } from './core-ui.js';
 
 const G = () => Math.pow(3, state.realm); // hệ số giá theo cảnh giới
@@ -16,6 +17,7 @@ export function arts(done) {
     { label: `⚒️ Luyện khí (Lv${artLv('khi')})`, fn: () => khi(done) },
     { label: `🐺 Thuần hóa (Lv${artLv('thuan')})`, fn: () => thuan(done) },
     { label: `🔮 Toán (Lv${artLv('toan')})`, fn: () => toan(done) },
+    { label: '📖 Công pháp', fn: () => congPhap(() => arts(done)) },
   ]);
 }
 
